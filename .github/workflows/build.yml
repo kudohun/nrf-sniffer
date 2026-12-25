@@ -25,14 +25,22 @@ jobs:
           source zephyr/zephyr-env.sh
 
           GCC_BIN=$(find /opt/toolchains/zephyr-sdk-1.0.1 -name "arm-zephyr-eabi-gcc" -type f | head -n 1)
-          echo "GCC_BIN=$GCC_BIN"
           PREFIX="${GCC_BIN%gcc}"
 
           export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile
           export CROSS_COMPILE="$PREFIX"
-          export DTC="/opt/toolchains/zephyr-sdk-1.0.1/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc"
+          export CC="${PREFIX}gcc"
+          export CPP="${PREFIX}cpp"
+          export DTC="/usr/bin/dtc"
 
-          west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DBOARD_ROOT="$GITHUB_WORKSPACE"
+          west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" \
+            -- -DBOARD_ROOT="$GITHUB_WORKSPACE" \
+               -DCMAKE_C_COMPILER="$CC" \
+               -DDTC="$DTC" || {
+            echo "=== zephyr.dts.pre head ==="
+            head -n 30 /tmp/zephyr-ws/build/zephyr/zephyr.dts.pre || true
+            exit 1
+          }
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
