@@ -8,21 +8,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/zephyrproject-rtos/ci:latest
     steps:
       - name: Checkout sniffer repo
         uses: actions/checkout@v4
 
-      - name: Setup Zephyr SDK & west
-        uses: zephyrproject-rtos/setup-zephyr-workspace@v0.5.0
-        with:
-          board: nice_nano_v2
-
-      - name: Build UF2
+      - name: Setup Zephyr workspace & build UF2
+        shell: bash
         run: |
-          west build -p always -b nice_nano_v2 . -- -DCONFIG_BUILD_OUTPUT_UF2=y
+          set -e
+          mkdir -p /tmp/zephyr-ws
+          cd /tmp/zephyr-ws
+          west init -m https://github.com/zephyrproject-rtos/zephyr.git --mr v3.7.0
+          west update --depth=1 -n hal_nordic
+          source zephyr/zephyr-env.sh
+          west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DCONFIG_BUILD_OUTPUT_UF2=y
+          cp build/zephyr/zephyr.uf2 "$GITHUB_WORKSPACE/zephyr.uf2"
 
       - name: Upload UF2 artifact
         uses: actions/upload-artifact@v4
         with:
           name: nice-nano-v2-sniffer-uf2
-          path: build/zephyr/zephyr.uf2
+          path: zephyr.uf2
