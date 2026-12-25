@@ -1,7 +1,11 @@
-﻿#include <zephyr/kernel.h>
+#include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
 #include <zephyr/usb/usb_device.h>
+#endif
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
 #include <zephyr/drivers/uart.h>
+#endif
 #include <nrfx.h>
 
 static const uint8_t ch_list[] = {5, 8, 14, 17, 32, 35, 41, 44, 62, 65, 71, 74};
@@ -31,15 +35,6 @@ static void radio_init_2m(void)
 
 int main(void)
 {
-    const struct device *const dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
-    uint32_t dtr = 0;
-
-    if (usb_enable(NULL) == 0 && device_is_ready(dev)) {
-        for (int i = 0; i < 60; i++) {
-            uart_line_ctrl_get(dev, UART_LINE_CTRL_DTR, &dtr);
-            if (dtr) {
-                break;
-            }
             k_sleep(K_MSEC(100));
         }
     }
