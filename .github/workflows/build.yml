@@ -18,18 +18,28 @@ jobs:
         shell: bash
         run: |
           set -e
+          VER_FILE="/opt/toolchains/zephyr-sdk-1.0.1/cmake/Zephyr-sdkConfigVersion.cmake"
+          if [ -f "${VER_FILE}.bak" ]; then
+            mv "${VER_FILE}.bak" "$VER_FILE"
+          fi
+
+          ls -la /opt/toolchains/zephyr-sdk-1.0.1
+          ls -la /opt/toolchains/zephyr-sdk-1.0.1/cmake/zephyr || true
+          GCC_BIN=$(find /opt/toolchains/zephyr-sdk-1.0.1 -name "arm-zephyr-eabi-gcc" -type f 2>/dev/null | head -n 1 || true)
+          echo "GCC_BIN=$GCC_BIN"
+
           mkdir -p /tmp/zephyr-ws
           cd /tmp/zephyr-ws
           west init -m https://github.com/zephyrproject-rtos/zephyr.git --mr v3.7.0
           west update -o=--depth=1 -n hal_nordic cmsis
           source zephyr/zephyr-env.sh
 
-          VER_FILE="/opt/toolchains/zephyr-sdk-1.0.1/cmake/Zephyr-sdkConfigVersion.cmake"
-          cp "$VER_FILE" "${VER_FILE}.bak"
-          python3 -c 'from pathlib import Path; Path("/opt/toolchains/zephyr-sdk-1.0.1/cmake/Zephyr-sdkConfigVersion.cmake").write_text("set(PACKAGE_VERSION \"0.16.8\")\nset(PACKAGE_VERSION_EXACT FALSE)\nset(PACKAGE_VERSION_COMPATIBLE TRUE)\n")'
-
-          export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
-          export ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-1.0.1
+          if [ -n "$GCC_BIN" ]; then
+            TOOLCHAIN_ROOT=$(dirname "$(dirname "$GCC_BIN")")
+            export ZEPHYR_TOOLCHAIN_VARIANT=gnuarmemb
+            export GNUARMEMB_TOOLCHAIN_PATH="$TOOLCHAIN_ROOT"
+            export DTC="/opt/toolchains/zephyr-sdk-1.0.1/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc"
+          fi
 
           west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DBOARD_ROOT="$GITHUB_WORKSPACE"
 
