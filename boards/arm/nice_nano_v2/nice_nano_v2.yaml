@@ -1,0 +1,13 @@
+﻿identifier: nice_nano_v2
+name: nice!nano v2
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+supported:
+  - gpio
+  - usbd
+ram: 256
+flash: 1024
