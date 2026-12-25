@@ -10,8 +10,6 @@ model = "nice!nano v2";
 compatible = "nicekeyboards,nice-nano-v2";
 
 chosen {
-zephyr,console = &cdc_acm_uart0;
-zephyr,shell-uart = &cdc_acm_uart0;
 zephyr,sram = &sram0;
 zephyr,flash = &flash0;
 zephyr,code-partition = &slot0_partition;
