@@ -1,4 +1,4 @@
-﻿if BOARD_NICE_NANO_V2
+if BOARD_NICE_NANO_V2
 
 config BOARD
 default "nice_nano_v2"
