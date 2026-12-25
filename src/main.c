@@ -35,36 +35,25 @@ static void radio_init_2m(void)
 
 int main(void)
 {
-            k_sleep(K_MSEC(100));
-        }
-    }
-
     radio_init_2m();
     printk("nice!nano v2 NRF_RADIO sweep start\r\n");
 
-    size_t idx = 0;
     while (1) {
-        uint8_t ch = ch_list[idx++ % ARRAY_SIZE(ch_list)];
-        NRF_RADIO->FREQUENCY = ch;
-        NRF_RADIO->PACKETPTR = (uint32_t)rx_buf;
-        NRF_RADIO->EVENTS_END = 0;
-        NRF_RADIO->TASKS_RXEN = 1;
+        for (size_t i = 0; i < ARRAY_SIZE(ch_list); i++) {
+            NRF_RADIO->FREQUENCY = ch_list[i];
+            NRF_RADIO->PACKETPTR = (uint32_t)rx_buf;
+            NRF_RADIO->EVENTS_READY = 0;
+            NRF_RADIO->EVENTS_END = 0;
+            NRF_RADIO->TASKS_RXEN = 1;
 
-        int64_t deadline = k_uptime_get() + 250;
-        while (k_uptime_get() < deadline) {
-            if (NRF_RADIO->EVENTS_END) {
-                NRF_RADIO->EVENTS_END = 0;
-                printk("CH=%u CRC=%u B0=%02X B1=%02X B2=%02X B3=%02X\r\n",
-                       ch, NRF_RADIO->CRCSTATUS,
-                       rx_buf[0], rx_buf[1], rx_buf[2], rx_buf[3]);
-                break;
+            while (NRF_RADIO->EVENTS_END == 0) {
+                k_yield();
             }
-            k_sleep(K_MSEC(5));
+            NRF_RADIO->TASKS_DISABLE = 1;
+            while (NRF_RADIO->EVENTS_DISABLED == 0) {
+                k_yield();
+            }
         }
-
-        NRF_RADIO->TASKS_DISABLE = 1;
-        while (!NRF_RADIO->EVENTS_DISABLED) {
-        }
-        NRF_RADIO->EVENTS_DISABLED = 0;
+        k_sleep(K_MSEC(50));
     }
 }
