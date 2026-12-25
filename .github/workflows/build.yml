@@ -20,8 +20,13 @@ jobs:
           set -e
           SDK_VER="0.16.8"
           SDK_DIR="/tmp/zephyr-sdk-${SDK_VER}"
+          URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VER}/zephyr-sdk-${SDK_VER}_linux-x86_64-minimal.tar.xz"
           if [ ! -d "$SDK_DIR" ]; then
-            curl -fsSL "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VER}/zephyr-sdk-${SDK_VER}_linux-x86_64-minimal.tar.xz" -o /tmp/sdk.tar.xz
+            if command -v wget >/dev/null 2>&1; then
+              wget -q -O /tmp/sdk.tar.xz "$URL"
+            else
+              python3 -c "import urllib.request; urllib.request.urlretrieve('$URL', '/tmp/sdk.tar.xz')"
+            fi
             mkdir -p /tmp/sdk-extract
             tar -xf /tmp/sdk.tar.xz -C /tmp/sdk-extract
             mv /tmp/sdk-extract/zephyr-sdk-${SDK_VER} "$SDK_DIR"
