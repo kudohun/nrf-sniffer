@@ -21,7 +21,7 @@ jobs:
           mkdir -p /tmp/zephyr-ws
           cd /tmp/zephyr-ws
           west init -m https://github.com/zephyrproject-rtos/zephyr.git --mr v3.7.0
-          west update --depth=1 -n hal_nordic
+          west update -n hal_nordic
           source zephyr/zephyr-env.sh
           west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DCONFIG_BUILD_OUTPUT_UF2=y
           cp build/zephyr/zephyr.uf2 "$GITHUB_WORKSPACE/zephyr.uf2"
