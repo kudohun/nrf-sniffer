@@ -1,0 +1,28 @@
+﻿name: Build nice!nano v2 NRF_RADIO Sniffer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sniffer repo
+        uses: actions/checkout@v4
+
+      - name: Setup Zephyr SDK & west
+        uses: zephyrproject-rtos/setup-zephyr-workspace@v0.5.0
+        with:
+          board: nice_nano_v2
+
+      - name: Build UF2
+        run: |
+          west build -p always -b nice_nano_v2 . -- -DCONFIG_BUILD_OUTPUT_UF2=y
+
+      - name: Upload UF2 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nice-nano-v2-sniffer-uf2
+          path: build/zephyr/zephyr.uf2
