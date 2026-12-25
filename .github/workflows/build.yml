@@ -14,7 +14,7 @@ jobs:
       - name: Checkout sniffer repo
         uses: actions/checkout@v4
 
-      - name: Setup Zephyr workspace & build UF2
+      - name: Setup Zephyr workspace & build
         shell: bash
         run: |
           set -e
@@ -23,11 +23,21 @@ jobs:
           west init -m https://github.com/zephyrproject-rtos/zephyr.git --mr v3.7.0
           west update -o=--depth=1 -n hal_nordic cmsis
           source zephyr/zephyr-env.sh
-          west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DBOARD_ROOT="$GITHUB_WORKSPACE" -DCONFIG_BUILD_OUTPUT_UF2=y
-          cp build/zephyr/zephyr.uf2 "$GITHUB_WORKSPACE/zephyr.uf2"
 
-      - name: Upload UF2 artifact
+          export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+          SDK_DIR=$(ls -d /opt/zephyr-sdk* 2>/dev/null | head -n 1 || true)
+          echo "Detected SDK_DIR=${SDK_DIR}"
+          if [ -n "$SDK_DIR" ]; then
+            export ZEPHYR_SDK_INSTALL_DIR="$SDK_DIR"
+          fi
+          ls -la /opt || true
+
+          west build -p always -b nice_nano_v2 "$GITHUB_WORKSPACE" -- -DBOARD_ROOT="$GITHUB_WORKSPACE"
+
+      - name: Upload build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: nice-nano-v2-sniffer-uf2
-          path: zephyr.uf2
+          name: nice-nano-v2-sniffer-build
+          path: |
+            /tmp/zephyr-ws/build/zephyr/zephyr.hex
+            /tmp/zephyr-ws/build/zephyr/zephyr.bin
